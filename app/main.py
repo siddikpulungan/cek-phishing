@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from app.services.pipeline import cek_url
 
@@ -13,4 +13,7 @@ def root():
 
 @app.post("/api/check")
 def check(data: Permintaan):
-    return cek_url(data.url)
+    try:
+        return cek_url(data.url)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
