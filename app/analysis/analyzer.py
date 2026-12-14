@@ -5,6 +5,8 @@ PEMENDEK = {"bit.ly", "tinyurl.com", "t.co", "goo.gl", "s.id", "is.gd", "cutt.ly
 KATA = ("login", "verify", "verifikasi", "secure", "account", "akun",
         "update", "password", "bank", "hadiah")
 AKHIRAN_GANDA = {"co", "ac", "go", "or", "web", "sch", "my", "biz"}
+MEREK = {"google", "facebook", "instagram", "whatsapp", "paypal",
+         "shopee", "tokopedia", "mandiri", "dana"}
 
 
 def normalisasi(url):
@@ -44,6 +46,14 @@ def jumlah_subdomain(host):
     return max(len(label) - (3 if ganda else 2), 0)
 
 
+def domain_tiruan(host):
+    for kata in host.replace("-", ".").split("."):
+        asli = kata.translate(str.maketrans("0135", "oles"))
+        if asli != kata and asli in MEREK:
+            return True
+    return False
+
+
 def analyze_url(url):
     url = normalisasi(url)
     b = urlsplit(url)
@@ -53,6 +63,7 @@ def analyze_url(url):
 
     aturan = [
         (ip, 30, "Memakai alamat IP, bukan nama domain"),
+        (domain_tiruan(host), 30, "Domain meniru nama merek terkenal"),
         ("@" in b.netloc, 30, "Ada tanda @ yang menyamarkan tujuan"),
         ("xn--" in host or not host.isascii(), 25, "Domain memakai karakter mirip (punycode)"),
         (host.removeprefix("www.") in PEMENDEK, 30, "Memakai pemendek link"),
@@ -98,3 +109,8 @@ def decide(analisis, sumber):
         status = "unknown"
     return {"status": status, "saran": SARAN[status],
             "skor": skor, "indikator": analisis["indikator"]}
+
+def test_domain_tiruan():
+    assert analyze_url("https://g00gle.com")["skor"] >= 30
+    assert analyze_url("https://paypa1-aman.com")["skor"] >= 30
+    assert analyze_url("https://google.com")["skor"] == 0
