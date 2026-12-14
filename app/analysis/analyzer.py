@@ -109,8 +109,3 @@ def decide(analisis, sumber):
         status = "unknown"
     return {"status": status, "saran": SARAN[status],
             "skor": skor, "indikator": analisis["indikator"]}
-
-def test_domain_tiruan():
-    assert analyze_url("https://g00gle.com")["skor"] >= 30
-    assert analyze_url("https://paypa1-aman.com")["skor"] >= 30
-    assert analyze_url("https://google.com")["skor"] == 0

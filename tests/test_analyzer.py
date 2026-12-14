@@ -31,3 +31,10 @@ def test_domain_indonesia_tidak_dihukum():
 ])
 def test_keputusan(url, sumber, status):
     assert decide(analyze_url(url), sumber)["status"] == status
+
+   
+
+def test_domain_tiruan():
+    assert analyze_url("https://g00gle.com")["skor"] >= 30
+    assert analyze_url("https://paypa1-aman.com")["skor"] >= 30
+    assert analyze_url("https://google.com")["skor"] == 0 
