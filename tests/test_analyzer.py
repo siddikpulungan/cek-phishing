@@ -1,0 +1,33 @@
+import pytest
+from app.analysis.analyzer import analyze_url, decide
+
+
+def vt(malicious=0, suspicious=0, status="ok"):
+    return {"name": "virustotal", "status": status,
+            "malicious": malicious, "suspicious": suspicious}
+
+
+def test_normalisasi():
+    assert analyze_url("  HTTPS://Google.COM:443/a#x ")["url"] == "https://google.com/a"
+
+
+@pytest.mark.parametrize("url", ["", "halo", "ftp://a.com", "a b.com", "http://a.com:99999"])
+def test_input_salah(url):
+    with pytest.raises(ValueError):
+        analyze_url(url)
+
+
+def test_domain_indonesia_tidak_dihukum():
+    assert analyze_url("https://www.unp.ac.id")["skor"] == 0
+
+
+@pytest.mark.parametrize("url, sumber, status", [
+    ("https://google.com", [vt()], "safe"),
+    ("https://google.com", [vt(status="timeout")], "unknown"),
+    ("https://google.com", [vt(malicious=1)], "suspicious"),
+    ("https://google.com", [vt(malicious=5)], "phishing"),
+    ("http://192.168.1.1/login", [vt()], "suspicious"),
+    ("https://google.com", [{"name": "phishtank", "status": "ok", "is_phishing": True}], "phishing"),
+])
+def test_keputusan(url, sumber, status):
+    assert decide(analyze_url(url), sumber)["status"] == status
