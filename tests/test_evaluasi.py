@@ -13,8 +13,9 @@ def test_bagi_latih_uji():
 
 
 def test_prediksi_lokal_bersih():
-    status, lama, salah = evaluasi.prediksi("https://google.com", dengan_api=False)
-    assert status == "aman" and salah is None and lama >= 0
+    status, waktu, salah = evaluasi.prediksi("https://google.com", dengan_api=False)
+    assert status == "aman" and salah is None
+    assert waktu["lokal_ms"] >= 0 and waktu["api_ms"] == 0
 
 
 def test_prediksi_lokal_mencurigakan():
@@ -23,12 +24,14 @@ def test_prediksi_lokal_mencurigakan():
 
 
 def test_prediksi_url_salah():
-    status, _, salah = evaluasi.prediksi("halo", dengan_api=False)
-    assert status is None and salah
+    status, waktu, salah = evaluasi.prediksi("halo", dengan_api=False)
+    assert status is None and salah and waktu == {}
 
 
 def test_ringkas_hitung_metrik():
-    r = evaluasi.ringkas("tes", tp=3, tn=4, fp=1, fn=2, error=0, waktu=[0.1, 0.2])
+    w = [{"lokal_ms": 1, "api_ms": 10, "total_ms": 11}] * 2
+    r = evaluasi.ringkas("tes", tp=3, tn=4, fp=1, fn=2, error=0, daftar_waktu=w)
     assert r["akurasi"] == 7 / 10
     assert round(r["presisi"], 2) == 0.75
     assert round(r["recall"], 2) == 0.6
+    assert r["api_ms"] == 10
