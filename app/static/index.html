@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cek Phishing</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 720px; margin: 0 auto; padding: 24px 16px; color: #1f2937; background: #f8fafc; }
+  form { display: flex; gap: 8px; }
+  input { flex: 1; min-width: 0; padding: 12px; font-size: 16px; border: 1px solid #cbd5e1; border-radius: 8px; }
+  button, .unduh { padding: 12px 18px; border: 0; border-radius: 8px; background: #2563eb; color: #fff; font-size: 15px; cursor: pointer; text-decoration: none; }
+  .kotak { background: #fff; border: 1px solid #e2e8f0; border-left: 8px solid #64748b; border-radius: 8px; padding: 16px; margin-top: 20px; overflow-wrap: anywhere; }
+  .safe { border-left-color: #16a34a; }
+  .suspicious { border-left-color: #d97706; }
+  .phishing { border-left-color: #dc2626; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; background: #fff; font-size: 14px; }
+  td, th { border: 1px solid #e2e8f0; padding: 8px; text-align: left; overflow-wrap: anywhere; }
+  .kecil { color: #64748b; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>Cek Phishing</h1>
+<p>Tempel alamat situs yang ingin diperiksa. Jangan dibuka dulu sebelum dicek.</p>
+<form id="form">
+  <input id="url" placeholder="contoh: https://situs.com" autocomplete="off" required>
+  <button id="tombol">Periksa</button>
+</form>
+<p class="kecil">Token, kata sandi, dan email di dalam alamat disamarkan sebelum dikirim ke layanan pemeriksa.</p>
+<div id="hasil"></div>
+
+<h2>Riwayat</h2>
+<a class="unduh" href="/api/riwayat.csv">Unduh CSV</a>
+<a class="unduh" href="/api/riwayat.pdf">Unduh PDF</a>
+<table>
+  <thead><tr><th>Waktu</th><th>Alamat</th><th>Status</th></tr></thead>
+  <tbody id="riwayat"></tbody>
+</table>
+
+<script>
+const LABEL = { safe: "Tidak ditemukan bahaya", suspicious: "Mencurigakan",
+                phishing: "Berbahaya (phishing)", unknown: "Belum bisa dipastikan" };
+const GAGAL = { pending: "masih dianalisis, coba lagi 1 menit", timeout: "terlalu lama merespons",
+                quota_exceeded: "kuota habis, coba lagi nanti", no_api_key: "API key belum diisi",
+                auth_error: "API key ditolak", blocked: "akses ditolak", error: "sedang bermasalah" };
+const $ = id => document.getElementById(id);
+
+// Selalu pakai textContent supaya isi URL tidak pernah dijalankan sebagai HTML
+function buat(tag, teks, induk) {
+  const el = document.createElement(tag);
+  el.textContent = teks;
+  induk.appendChild(el);
+  return el;
+}
+
+function penjelasan(s) {
+  if (s.status !== "ok") return GAGAL[s.status] || s.status;
+  if (s.name === "virustotal") return `${s.malicious} mesin menandai berbahaya, ${s.suspicious} mencurigakan`;
+  return s.is_phishing ? "terdaftar sebagai phishing" : "tidak dinyatakan phishing";
+}
+
+function tampilkan(d) {
+  const k = buat("div", "", $("hasil"));
+  k.className = "kotak " + d.status;
+  buat("h2", LABEL[d.status], k);
+  buat("p", d.saran, k);
+  buat("p", d.url, k);
+  buat("h3", "Tanda yang ditemukan", k);
+  const daftar = buat("ul", "", k);
+  (d.indikator.length ? d.indikator : ["Tidak ada tanda mencurigakan pada alamat"])
+    .forEach(i => buat("li", i, daftar));
+  buat("h3", "Sumber pemeriksaan", k);
+  const sumber = buat("ul", "", k);
+  d.sources.forEach(s => buat("li", `${s.name}: ${penjelasan(s)}`, sumber));
+  buat("p", `Skor risiko ${d.skor}/100 · Diperiksa ${d.waktu}`, k).className = "kecil";
+}
+
+async function muatRiwayat() {
+  const data = await (await fetch("/api/riwayat")).json();
+  $("riwayat").replaceChildren();
+  data.forEach(r => {
+    const baris = buat("tr", "", $("riwayat"));
+    [r.waktu, r.url, LABEL[r.status]].forEach(t => buat("td", t, baris));
+  });
+}
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("tombol").disabled = true;
+  $("hasil").textContent = "Sedang memeriksa...";
+  try {
+    const r = await fetch("/api/check", { method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url: $("url").value }) });
+    const d = await r.json();
+    $("hasil").textContent = "";
+    if (r.ok) { tampilkan(d); muatRiwayat(); }
+    else buat("p", typeof d.detail === "string" ? d.detail : "Alamat tidak bisa diperiksa", $("hasil"));
+  } catch {
+    $("hasil").textContent = "Tidak bisa menghubungi server. Coba lagi.";
+  }
+  $("tombol").disabled = false;
+});
+
+muatRiwayat();
+</script>
+</body>
+</html>
