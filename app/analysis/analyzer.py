@@ -99,13 +99,16 @@ def decide(analisis, sumber):
     curiga = vt["suspicious"] if vt else 0
     skor = analisis["skor"]
 
-    if (pt and pt["is_phishing"]) or jahat >= 3:
+    if (pt and pt.get("is_phishing")) or jahat >= 3:
         status = "phishing"
     elif jahat or curiga or skor >= 30:
-        status = "suspicious"  # termasuk kasus API bersih tapi skor tinggi
-    elif vt:
+        status = "suspicious"  # indikator lokal tetap dihitung walau API tidak menemukan ancaman
+    elif vt and jahat == 0 and curiga == 0:
+        # Hanya hasil VT yang benar-benar bersih yang cukup untuk status safe.
+        # PhishTank tidak menemukan URL (in_database=False) bukan bukti URL bersih.
         status = "safe"
     else:
+        # Termasuk PhishTank no-match atau kedua layanan gagal/tidak tersedia.
         status = "unknown"
     return {"status": status, "saran": SARAN[status],
             "skor": skor, "indikator": analisis["indikator"]}

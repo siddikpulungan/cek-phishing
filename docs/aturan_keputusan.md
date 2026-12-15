@@ -5,7 +5,7 @@ Sistem menggabungkan dua tahap menjadi satu status akhir: `phishing`,
 dipastikan). Ditentukan di `app/analysis/analyzer.py`, fungsi `decide()`.
 
 ## Tahap 1 — Analisis struktur URL (lokal)
-Setiap URL diperiksa terhadap 10 indikator (lihat `analyze_url()`), misalnya
+Setiap URL diperiksa terhadap 11 indikator (lihat `analyze_url()`), misalnya
 memakai IP, pemendek link, domain meniru merek terkenal, kata umum penipuan,
 dll. Tiap indikator yang terpicu menambah **skor 0–100**.
 
@@ -29,12 +29,15 @@ sumber yang berstatus `ok`.
    `malicious`/`suspicious`, ATAU skor struktur lokal ≥ 30 — **termasuk saat
    API menyatakan bersih** (poin 4), karena situs phishing yang baru dibuat
    sering belum terdaftar di database reputasi.
-3. **`safe`** jika minimal satu sumber reputasi berstatus `ok` dan bersih
-   (tidak ada temuan), dan skor struktur lokal < 30.
-4. **`unknown`** jika semua sumber reputasi gagal diperiksa (timeout, kuota
-   habis, dll) dan tidak ada indikator struktur yang terpicu. Status ini
-   **bukan jaminan aman** — ditampilkan terpisah dari `safe` di antarmuka
-   dan dicatat berbeda di riwayat.
+3. **`safe`** hanya jika VirusTotal berstatus `ok`, tidak memiliki temuan
+   `malicious` maupun `suspicious`, dan skor struktur lokal < 30. Hasil
+   PhishTank `in_database = false` berarti URL tidak ditemukan di database,
+   bukan bukti bahwa URL bersih.
+4. **`unknown`** jika tidak ada temuan phishing, skor struktur lokal < 30,
+   tetapi belum ada hasil reputasi bersih yang cukup untuk menyatakan `safe`.
+   Ini mencakup PhishTank no-match, VirusTotal `pending`, atau layanan yang
+   gagal diperiksa. Status ini **bukan jaminan aman** — ditampilkan terpisah
+   dari `safe` di antarmuka dan dicatat berbeda di riwayat.
 
 ## Penanganan konflik
 Konflik paling umum: **API menyatakan bersih, tetapi skor struktur lokal
@@ -45,10 +48,14 @@ PhishTank). Aturan #2 di atas memastikan kasus ini tetap menghasilkan
 nyata (poin 1) tetap menang atas skor struktur yang rendah.
 
 ## Penanganan API gagal
-- Kalau VirusTotal gagal tapi PhishTank berhasil (atau sebaliknya), sistem
-  tetap memakai hasil sumber yang berhasil.
-- Kalau kedua sumber gagal, keputusan hanya berdasar skor struktur lokal
-  (lihat aturan `suspicious`/`unknown` di atas).
+- Kalau VirusTotal gagal tetapi PhishTank menyatakan `is_phishing = true`,
+  hasil akhir tetap `phishing`.
+- Kalau VirusTotal gagal dan PhishTank tidak menemukan URL (`in_database = false`),
+  hasilnya `unknown` jika skor lokal < 30; no-match tidak dianggap bersih.
+- Kalau PhishTank gagal tetapi VirusTotal berstatus `ok`, hasil VirusTotal
+  tetap dipakai.
+- Kalau kedua sumber gagal, keputusan hanya berdasar skor struktur lokal:
+  `suspicious` jika skor >= 30, selain itu `unknown`.
 - Status gagal per sumber (`timeout`, `quota_exceeded`, dst.) tetap
   ditampilkan ke pengguna di bagian "Sumber pemeriksaan", tidak disembunyikan.
 
