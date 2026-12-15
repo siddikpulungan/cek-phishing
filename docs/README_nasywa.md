@@ -53,3 +53,8 @@ recall/F1/waktu respons, dan daftar prediksi per URL untuk dicek manual.
 Sesuai pembagian tugas: ambil tangkapan layar halaman web (Farel) saat
 memeriksa URL aman dan URL phishing, serta tangkapan layar hasil
 `scripts/evaluasi.py`.
+
+## 6. Aturan penggabungan hasil (dokumen wajib panduan tugas)
+Aturan dua tahap, penanganan konflik, dan penanganan API gagal sudah
+ditulis lengkap di `docs/aturan_keputusan.md`. Pakai ini sebagai bagian
+laporan, jangan ditulis ulang dari nol.

@@ -71,7 +71,9 @@ function tampilkan(d) {
   buat("h3", "Sumber pemeriksaan", k);
   const sumber = buat("ul", "", k);
   d.sources.forEach(s => buat("li", `${s.name}: ${penjelasan(s)}`, sumber));
+  const w = d.waktu_ms || {};
   buat("p", `Skor risiko ${d.skor}/100 · Diperiksa ${d.waktu}`, k).className = "kecil";
+  buat("p", `Waktu: analisis lokal ${w.lokal ?? "-"} ms · pemeriksaan API ${w.api ?? "-"} ms · total ${w.total ?? "-"} ms`, k).className = "kecil";
 }
 
 async function muatRiwayat() {

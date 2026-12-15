@@ -10,7 +10,7 @@ def pakai_cache(fungsi, url):
     if kunci in _cache:
         waktu, data = _cache[kunci]
         if time.time() - waktu < MASA_SIMPAN:
-            return {**data, "cache": True}
+            return {**data, "cache": True, "ms": 0}  # dari cache, tidak memanggil API
 
     data = fungsi(url)
     if data["status"] == "ok":  # hasil gagal tidak disimpan

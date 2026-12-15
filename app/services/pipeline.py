@@ -1,15 +1,28 @@
+import time
 from datetime import datetime
 
 from app.analysis.analyzer import analyze_url, decide
 from app.integrations.checker import check_sources
 from app.history.store import samarkan, save_history
 
+
 def cek_url(url):
+    mulai_total = time.perf_counter()
+
+    mulai_lokal = time.perf_counter()
     analisis = analyze_url(url)
     url_aman = samarkan(analisis["url"])  # data pribadi tidak dikirim ke luar
+    lokal_ms = round((time.perf_counter() - mulai_lokal) * 1000)
+
+    mulai_api = time.perf_counter()
     sumber = check_sources(url_aman)
+    api_ms = round((time.perf_counter() - mulai_api) * 1000)
+
     keputusan = decide(analisis, sumber)
     waktu = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    hasil = {"url": url_aman, "waktu": waktu, **keputusan, "sources": sumber}
+    total_ms = round((time.perf_counter() - mulai_total) * 1000)
+
+    hasil = {"url": url_aman, "waktu": waktu, **keputusan, "sources": sumber,
+             "waktu_ms": {"lokal": lokal_ms, "api": api_ms, "total": total_ms}}
     save_history(hasil)
     return hasil
