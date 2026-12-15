@@ -1,0 +1,6 @@
+bagian,total,error,akurasi,presisi,recall,f1,rerata_ms,tp,tn,fp,fn
+data uji,2,0,1.000,1.000,1.000,1.000,0,1,1,0,0
+
+url,label_asli,prediksi,catatan
+https://www.unp.ac.id,aman,aman,
+http://bca-verifikasi-akun.com/login,phishing,phishing,
