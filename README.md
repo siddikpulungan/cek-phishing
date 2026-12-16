@@ -31,3 +31,8 @@ python -m pytest -q
 | app/analysis | Analisis URL dan keputusan | Jofan |
 | app/history | Riwayat dan ekspor | Farel |
 | data, docs | Dataset dan laporan | Nasywa |
+
+## Dokumentasi tambahan
+
+- `docs/konfigurasi_api.md`: akses, kuota, dan syarat tiap API
+- `docs/aturan_keputusan.md`: aturan penggabungan hasil
