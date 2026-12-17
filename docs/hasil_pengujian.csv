@@ -1,6 +1,24 @@
-bagian,total,error,akurasi,presisi,recall,f1,rerata_ms,tp,tn,fp,fn
-data uji,2,0,1.000,1.000,1.000,1.000,0,1,1,0,0
+bagian,total,error,akurasi,presisi,recall,f1,lokal_ms,api_ms,total_ms,tp,tn,fp,fn
+data uji,20,0,0.600,1.000,0.111,0.200,0,0,0,1,11,0,8
 
 url,label_asli,prediksi,catatan
-https://www.unp.ac.id,aman,aman,
-http://bca-verifikasi-akun.com/login,phishing,phishing,
+https://mimagyarok.hu/swisspass/card.php,phishing,aman,
+https://zahlen-swisspost.com/,phishing,aman,
+https://www.dropbox.com,aman,aman,
+https://mydpd.opzhm.help/track-ch,phishing,aman,
+https://www.detik.com,aman,aman,
+https://www.google.com,aman,aman,
+https://neew-recoovery.id-id.net/P4/Proses1.php,phishing,aman,
+https://www.bri.co.id,aman,aman,
+https://046928845170-4307434-igtpvxu-lw2r1qzmwmm7-npvoyt1x4gn4.pages.dev/,phishing,aman,
+https://www.its.ac.id,aman,aman,
+https://www.kemdikbud.go.id,aman,aman,
+http://17a39c34-e2bd-4eb4-8f4f-4a1d2f7496e5.atarimworker.dev/stores/page/8065B440-8FF1-4136-9D76-2252F86AE3F4,phishing,phishing,
+https://www.amazon.com,aman,aman,
+https://www.microsoft.com,aman,aman,
+https://www.mandiri.co.id,aman,aman,
+https://site-oax2nf7ic.godaddysites.com/,phishing,aman,
+http://1ed6-4522-coinbase-listing-evm.pages.dev/,phishing,aman,
+https://slack.com,aman,aman,
+https://www.itb.ac.id,aman,aman,
+https://sp5ct12-kavmero-biz.pages.dev/form_submit_appealappeals/submit-appeal-form/return,phishing,aman,
