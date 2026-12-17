@@ -13,7 +13,7 @@ uvicorn app.main:app --reload
 ```
 
 Isi `VT_API_KEY` di file `.env` dengan API key VirusTotal masing-masing.
-Jangan upload file `.env`.
+Jangan upload atau bagikan file `.env`. File tersebut berisi rahasia API key; bagikan hanya `.env.example`.
 
 Buka http://127.0.0.1:8000/docs untuk mencoba.
 
