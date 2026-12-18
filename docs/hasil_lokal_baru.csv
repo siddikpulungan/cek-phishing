@@ -1,0 +1,24 @@
+bagian,total,error,akurasi,presisi,recall,f1,lokal_ms,api_ms,total_ms,tp,tn,fp,fn
+data uji,20,0,0.550,0.000,0.000,0.000,0,0,0,0,11,0,9
+
+url,label_asli,prediksi,catatan
+http://5h5ob-5fi-jzmt-4z2p1-13122026-aa.pages.dev/,phishing,aman,
+https://bet-maibenchi.cc/,phishing,aman,
+https://www.ui.ac.id,aman,aman,
+http://kavzani-ravlumo-kelmelo.pages.dev/,phishing,aman,
+https://github.com/python/cpython,aman,aman,
+https://en.wikipedia.org/wiki/Phishing,aman,aman,
+http://dps0c-5cj-kums-jxgmo-15122026-aa.pages.dev/,phishing,aman,
+https://support.google.com/accounts,aman,aman,
+http://mervari-zulkavo-dorkelo.pages.dev/,phishing,aman,
+https://www.github.com,aman,aman,
+https://www.youtube.com,aman,aman,
+http://mavdari-kervelo-zavzuko.pages.dev/,phishing,aman,
+https://en.wikipedia.org/wiki/Firewall_(computing),aman,aman,
+https://en.wikipedia.org/wiki/Cryptography,aman,aman,
+https://www.google.com,aman,aman,
+http://ttgsz-t3a-pw1k-vfvp5-12122026-aa.pages.dev/,phishing,aman,
+http://velzelo-zavmari-kavdumo.pages.dev/,phishing,aman,
+https://www.itb.ac.id,aman,aman,
+https://www.wikipedia.org,aman,aman,
+http://kervzari-dorkumo-zulvani.pages.dev/,phishing,aman,
