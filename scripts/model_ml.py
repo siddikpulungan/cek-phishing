@@ -1,74 +1,71 @@
-"""Model machine learning sederhana untuk deteksi URL phishing (fitur dari URL saja, tanpa API)."""
+"""Model machine learning sederhana untuk deteksi URL phishing (fitur dari URL saja, tanpa API).
+
+Pembagian data sama dengan scripts/evaluasi.py (acak, seed 42, 20% uji).
+Setelah dievaluasi, model dilatih ulang dengan seluruh data dan disimpan ke models/model_ml.joblib.
+"""
 import csv
+import random
 import sys
 from pathlib import Path
-from urllib.parse import urlsplit
 
+import joblib
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, confusion_matrix, f1_score, precision_score, recall_score
-from sklearn.model_selection import cross_val_score, train_test_split
+from sklearn.model_selection import cross_val_score
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from app.analysis.analyzer import KATA, PEMENDEK, adalah_ip, domain_tiruan, jumlah_subdomain, normalisasi
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from app.analysis.ml import MODEL_PATH, fitur
 
-DATASET = Path("data/dataset.csv")
-HASIL = Path("docs/hasil_ml.csv")
+DATASET = ROOT / "data" / "dataset.csv"
+HASIL = ROOT / "docs" / "hasil_ml.csv"
 SEED = 42
 
 
-def fitur(url):
-    url = normalisasi(url)
-    b = urlsplit(url)
-    host = b.hostname or ""
-    teks = (host + b.path + "?" + b.query).lower()
-    return [
-        len(url),
-        len(host),
-        host.count("."),
-        host.count("-"),
-        url.count("@"),
-        sum(c.isdigit() for c in url),
-        int(adalah_ip(host)),
-        int(b.scheme == "http"),
-        jumlah_subdomain(host),
-        int(b.port is not None),
-        int(any(k in teks for k in KATA)),
-        int(domain_tiruan(host)),
-        int(host.removeprefix("www.") in PEMENDEK),
-        int("xn--" in host or not host.isascii()),
-        b.path.count("/"),
-        url.count("?") + url.count("=") + url.count("&"),
-        len(b.path),
-    ]
-
-
 def baca_dataset():
-    X, y, urls = [], [], []
+    hasil = []
     with DATASET.open(encoding="utf-8", newline="") as f:
         reader = csv.DictReader(f)
         if not reader.fieldnames or "url" not in reader.fieldnames or "label" not in reader.fieldnames:
             raise SystemExit(f"Kolom 'url' dan 'label' tidak ditemukan. Kolom yang ada: {reader.fieldnames}")
         for baris in reader:
             try:
-                X.append(fitur(baris["url"]))
+                x = fitur(baris["url"])
             except ValueError:
                 continue
-            y.append(1 if "phishing" in baris["label"].lower() else 0)
-            urls.append(baris["url"])
-    return X, y, urls
+            y = 1 if "phishing" in baris["label"].lower() else 0
+            hasil.append((x, y, baris["url"]))
+    return hasil
+
+
+def bagi(data, rasio_uji=0.2, acak=SEED):
+    data = data[:]
+    random.Random(acak).shuffle(data)
+    batas = max(1, round(len(data) * rasio_uji))
+    return data[batas:], data[:batas]
+
+
+def buat_model():
+    return make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000, random_state=SEED))
 
 
 def main():
-    X, y, urls = baca_dataset()
-    print(f"Jumlah URL: {len(y)} (phishing={sum(y)}, legitimate={len(y) - sum(y)})")
+    baris = baca_dataset()
+    jumlah_phishing = sum(b[1] for b in baris)
+    print(f"Jumlah URL: {len(baris)} (phishing={jumlah_phishing}, legitimate={len(baris) - jumlah_phishing})")
 
-    X_latih, X_uji, y_latih, y_uji, _, url_uji = train_test_split(
-        X, y, urls, test_size=0.2, random_state=SEED, stratify=y)
+    latih, uji = bagi(baris)
+    print(f"Latih: {len(latih)}  |  uji: {len(uji)}")
 
-    model = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000, random_state=SEED))
+    X_latih = [b[0] for b in latih]
+    y_latih = [b[1] for b in latih]
+    X_uji = [b[0] for b in uji]
+    y_uji = [b[1] for b in uji]
+    url_uji = [b[2] for b in uji]
 
+    model = buat_model()
     cv = cross_val_score(model, X_latih, y_latih, cv=5, scoring="f1")
     print(f"F1 validasi silang (data latih, 5 lipatan): {cv.mean():.2%} (+/- {cv.std():.2%})")
 
@@ -78,7 +75,7 @@ def main():
     tn, fp, fn, tp = confusion_matrix(y_uji, prediksi, labels=[0, 1]).ravel()
     metrik = {
         "Data uji": len(y_uji),
-        "TP": tp, "TN": tn, "FP": fp, "FN": fn,
+        "TP": int(tp), "TN": int(tn), "FP": int(fp), "FN": int(fn),
         "Akurasi": accuracy_score(y_uji, prediksi),
         "Presisi": precision_score(y_uji, prediksi, zero_division=0),
         "Recall": recall_score(y_uji, prediksi, zero_division=0),
@@ -99,6 +96,13 @@ def main():
         for nama, nilai in metrik.items():
             tulis.writerow([nama, f"{nilai:.4f}" if isinstance(nilai, float) else nilai])
     print(f"\nHasil disimpan ke {HASIL}")
+
+    # Model untuk aplikasi: dilatih ulang dengan seluruh data
+    model_final = buat_model()
+    model_final.fit([b[0] for b in baris], [b[1] for b in baris])
+    MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
+    joblib.dump(model_final, MODEL_PATH)
+    print(f"Model untuk aplikasi disimpan ke {MODEL_PATH}")
 
 
 if __name__ == "__main__":
