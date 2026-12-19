@@ -1,10 +1,10 @@
 metrik,nilai
 Data uji,20
-TP,8
+TP,9
 TN,11
 FP,0
-FN,1
-Akurasi,0.9500
+FN,0
+Akurasi,1.0000
 Presisi,1.0000
-Recall,0.8889
-F1,0.9412
+Recall,1.0000
+F1,1.0000

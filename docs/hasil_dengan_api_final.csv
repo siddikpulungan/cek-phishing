@@ -1,0 +1,25 @@
+bagian,total,error,akurasi,presisi,recall,f1,lokal_ms,api_ms,total_ms,tp,tn,fp,fn
+data uji (konservatif),20,0,0.900,0.818,1.000,0.900,0,2444,2444,9,9,2,0
+data uji (ketat),20,0,1.000,1.000,1.000,1.000,0,2444,2444,9,11,0,0
+
+url,label_asli,prediksi_konservatif,prediksi_ketat
+https://8ufwi-ofa-0qpz-2gzm6-13122026-aa.pages.dev/,phishing,phishing,phishing
+http://bfsvuyhwak-vchehvsxgs-techsxkvow-cmbgpbkba.pages.dev/,phishing,phishing,phishing
+https://github.com/psf/requests,aman,aman,aman
+http://kavzani-ravlumo-kelmelo.pages.dev/,phishing,phishing,phishing
+https://github.com/python/cpython,aman,aman,aman
+https://en.wikipedia.org/wiki/Phishing,aman,aman,aman
+http://dps0c-5cj-kums-jxgmo-15122026-aa.pages.dev/,phishing,phishing,phishing
+https://support.google.com/accounts,aman,aman,aman
+http://mervari-zulkavo-dorkelo.pages.dev/,phishing,phishing,phishing
+https://en.wikipedia.org/wiki/Internet_security,aman,phishing,aman
+https://en.wikipedia.org/wiki/Spamming,aman,aman,aman
+http://mavdari-kervelo-zavzuko.pages.dev/,phishing,phishing,phishing
+https://en.wikipedia.org/wiki/Firewall_(computing),aman,phishing,aman
+https://en.wikipedia.org/wiki/Cryptography,aman,aman,aman
+https://en.wikipedia.org/wiki/Malware,aman,aman,aman
+http://apple.govtts.cfd/,phishing,phishing,phishing
+https://fx3ui-8fw-hcav-9jv9u-15-10-2026-aa.pages.dev/appeals/,phishing,phishing,phishing
+https://www.python.org/psf/,aman,aman,aman
+https://en.wikipedia.org/wiki/Encryption,aman,aman,aman
+http://shivam16xx.github.io/netflix-clone,phishing,phishing,phishing
