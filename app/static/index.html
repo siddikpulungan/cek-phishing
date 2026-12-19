@@ -5,36 +5,208 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cek Phishing</title>
 <style>
-  body { font-family: system-ui, sans-serif; max-width: 720px; margin: 0 auto; padding: 24px 16px; color: #1f2937; background: #f8fafc; }
-  form { display: flex; gap: 8px; }
-  input { flex: 1; min-width: 0; padding: 12px; font-size: 16px; border: 1px solid #cbd5e1; border-radius: 8px; }
-  button, .unduh { padding: 12px 18px; border: 0; border-radius: 8px; background: #2563eb; color: #fff; font-size: 15px; cursor: pointer; text-decoration: none; }
-  .kotak { background: #fff; border: 1px solid #e2e8f0; border-left: 8px solid #64748b; border-radius: 8px; padding: 16px; margin-top: 20px; overflow-wrap: anywhere; }
-  .safe { border-left-color: #16a34a; }
-  .suspicious { border-left-color: #d97706; }
-  .phishing { border-left-color: #dc2626; }
-  table { width: 100%; border-collapse: collapse; margin-top: 12px; background: #fff; font-size: 14px; }
-  td, th { border: 1px solid #e2e8f0; padding: 8px; text-align: left; overflow-wrap: anywhere; }
-  .kecil { color: #64748b; font-size: 13px; }
+  :root {
+    --latar: #f1f5f9;
+    --kartu: #ffffff;
+    --teks: #0f172a;
+    --teks-lembut: #475569;
+    --garis: #e2e8f0;
+    --utama: #1d4ed8;
+    --utama-gelap: #1e40af;
+    --aman: #15803d;
+    --aman-latar: #f0fdf4;
+    --waspada: #b45309;
+    --waspada-latar: #fffbeb;
+    --bahaya: #b91c1c;
+    --bahaya-latar: #fef2f2;
+    --netral: #475569;
+    --netral-latar: #f8fafc;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --latar: #0b1120;
+      --kartu: #111827;
+      --teks: #e2e8f0;
+      --teks-lembut: #94a3b8;
+      --garis: #1f2a3d;
+      --utama: #3b82f6;
+      --utama-gelap: #2563eb;
+      --aman: #4ade80;
+      --aman-latar: #052e16;
+      --waspada: #fbbf24;
+      --waspada-latar: #2a1f05;
+      --bahaya: #f87171;
+      --bahaya-latar: #2a0a0a;
+      --netral: #94a3b8;
+      --netral-latar: #111827;
+    }
+  }
+  :root[data-theme="dark"] {
+    --latar: #0b1120;
+    --kartu: #111827;
+    --teks: #e2e8f0;
+    --teks-lembut: #94a3b8;
+    --garis: #1f2a3d;
+    --utama: #3b82f6;
+    --utama-gelap: #2563eb;
+    --aman: #4ade80;
+    --aman-latar: #052e16;
+    --waspada: #fbbf24;
+    --waspada-latar: #2a1f05;
+    --bahaya: #f87171;
+    --bahaya-latar: #2a0a0a;
+    --netral: #94a3b8;
+    --netral-latar: #111827;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--latar);
+    color: var(--teks);
+    line-height: 1.5;
+  }
+  .wadah { max-width: 760px; margin: 0 auto; padding: 32px 16px 48px; }
+
+  header h1 { margin: 0 0 4px; font-size: 28px; letter-spacing: -0.01em; }
+  header p { margin: 0; color: var(--teks-lembut); }
+
+  .kartu {
+    background: var(--kartu);
+    border: 1px solid var(--garis);
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 20px;
+  }
+  .kartu h2 { margin: 0 0 12px; font-size: 18px; }
+
+  form { display: flex; gap: 8px; flex-wrap: wrap; }
+  input#url {
+    flex: 1 1 260px;
+    min-width: 0;
+    padding: 12px 14px;
+    font-size: 16px;
+    color: var(--teks);
+    background: var(--kartu);
+    border: 1px solid var(--garis);
+    border-radius: 8px;
+  }
+  input#url:focus { outline: 2px solid var(--utama); outline-offset: 1px; border-color: transparent; }
+  button, .tombol {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 18px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--utama);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  button:hover, .tombol:hover { background: var(--utama-gelap); }
+  button:disabled { opacity: 0.6; cursor: wait; }
+  .tombol-kedua {
+    background: transparent;
+    color: var(--utama);
+    border: 1px solid var(--utama);
+  }
+  .tombol-kedua:hover { background: var(--netral-latar); }
+
+  .catatan { margin: 10px 0 0; color: var(--teks-lembut); font-size: 13px; }
+
+  /* Hasil pemeriksaan */
+  #hasil:empty { display: none; }
+  .hasil {
+    border-left: 6px solid var(--netral);
+    background: var(--netral-latar);
+  }
+  .hasil.safe { border-left-color: var(--aman); background: var(--aman-latar); }
+  .hasil.suspicious { border-left-color: var(--waspada); background: var(--waspada-latar); }
+  .hasil.phishing { border-left-color: var(--bahaya); background: var(--bahaya-latar); }
+  .hasil .label { font-size: 22px; font-weight: 700; margin: 0 0 4px; }
+  .hasil.safe .label { color: var(--aman); }
+  .hasil.suspicious .label { color: var(--waspada); }
+  .hasil.phishing .label { color: var(--bahaya); }
+  .hasil h3 { font-size: 15px; margin: 16px 0 6px; }
+  .hasil ul { margin: 0; padding-left: 20px; }
+  .hasil li { margin-bottom: 4px; }
+  .url-hasil { font-family: ui-monospace, Consolas, monospace; font-size: 14px; overflow-wrap: anywhere; }
+  .kecil { color: var(--teks-lembut); font-size: 13px; margin: 8px 0 0; }
+  .peringatan { color: var(--bahaya); }
+
+  /* Riwayat */
+  .riwayat-kepala { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .riwayat-kepala h2 { margin: 0; }
+  .aksi { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tabel-bungkus { overflow-x: auto; margin-top: 12px; border: 1px solid var(--garis); border-radius: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--garis); vertical-align: top; }
+  th { background: var(--netral-latar); color: var(--teks-lembut); font-weight: 600; white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  td:nth-child(2) { overflow-wrap: anywhere; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+  td:nth-child(1) { white-space: nowrap; color: var(--teks-lembut); }
+  .pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--netral-latar);
+    color: var(--netral);
+  }
+  .pill.safe { background: var(--aman-latar); color: var(--aman); }
+  .pill.suspicious { background: var(--waspada-latar); color: var(--waspada); }
+  .pill.phishing { background: var(--bahaya-latar); color: var(--bahaya); }
+  .kosong { color: var(--teks-lembut); text-align: center; padding: 20px; }
+
+  @media (max-width: 520px) {
+    header h1 { font-size: 24px; }
+    button { width: 100%; }
+    .aksi .tombol { flex: 1; }
+    th:nth-child(1), td:nth-child(1) { white-space: normal; }
+  }
 </style>
 </head>
 <body>
-<h1>Cek Phishing</h1>
-<p>Tempel alamat situs yang ingin diperiksa. Jangan dibuka dulu sebelum dicek.</p>
-<form id="form">
-  <input id="url" placeholder="contoh: https://situs.com" autocomplete="off" required>
-  <button id="tombol">Periksa</button>
-</form>
-<p class="kecil">Token, kata sandi, dan email di dalam alamat disamarkan sebelum dikirim ke layanan pemeriksa.</p>
-<div id="hasil"></div>
+<div class="wadah">
 
-<h2>Riwayat</h2>
-<a class="unduh" href="/api/riwayat.csv">Unduh CSV</a>
-<a class="unduh" href="/api/riwayat.pdf">Unduh PDF</a>
-<table>
-  <thead><tr><th>Waktu</th><th>Alamat</th><th>Status</th></tr></thead>
-  <tbody id="riwayat"></tbody>
-</table>
+  <header>
+    <h1>Cek Phishing</h1>
+    <p>Tempel alamat situs yang ingin diperiksa. Jangan dibuka dulu sebelum dicek.</p>
+  </header>
+
+  <section class="kartu">
+    <form id="form">
+      <input id="url" placeholder="contoh: https://situs.com" autocomplete="off" required aria-label="Alamat situs">
+      <button id="tombol" type="submit">Periksa</button>
+    </form>
+    <p class="catatan">Token, kata sandi, dan email di dalam alamat disamarkan sebelum dikirim ke layanan pemeriksa.</p>
+  </section>
+
+  <div id="hasil" class="kartu hasil" role="status" aria-live="polite"></div>
+
+  <section class="kartu">
+    <div class="riwayat-kepala">
+      <h2>Riwayat</h2>
+      <div class="aksi">
+        <a class="tombol tombol-kedua" href="/api/riwayat.csv">Unduh CSV</a>
+        <a class="tombol tombol-kedua" href="/api/riwayat.pdf">Unduh PDF</a>
+      </div>
+    </div>
+    <div class="tabel-bungkus">
+      <table>
+        <thead><tr><th>Waktu</th><th>Alamat</th><th>Status</th></tr></thead>
+        <tbody id="riwayat"></tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
 
 <script>
 const LABEL = { safe: "Tidak ditemukan bahaya", suspicious: "Mencurigakan",
@@ -59,56 +231,75 @@ function penjelasan(s) {
 }
 
 function tampilkan(d) {
-  const k = buat("div", "", $("hasil"));
-  k.className = "kotak " + d.status;
-  buat("h2", LABEL[d.status], k);
-  buat("p", d.saran, k);
-  buat("p", d.url, k);
-  buat("h3", "Tanda yang ditemukan", k);
-  const daftar = buat("ul", "", k);
+  const kotak = $("hasil");
+  kotak.className = "kartu hasil " + d.status;
+  buat("p", LABEL[d.status], kotak).className = "label";
+  buat("p", d.saran, kotak);
+  buat("p", d.url, kotak).className = "url-hasil";
+
+  buat("h3", "Tanda yang ditemukan", kotak);
+  const daftar = buat("ul", "", kotak);
   (d.indikator.length ? d.indikator : ["Tidak ada tanda mencurigakan pada alamat"])
     .forEach(i => buat("li", i, daftar));
-  buat("h3", "Sumber pemeriksaan", k);
-  const sumber = buat("ul", "", k);
+
+  buat("h3", "Sumber pemeriksaan", kotak);
+  const sumber = buat("ul", "", kotak);
   d.sources.forEach(s => buat("li", `${s.name}: ${penjelasan(s)}`, sumber));
 
   // Model ML: hanya pembanding, tidak mengubah status di atas
+  buat("h3", "Model ML (pembanding)", kotak);
   if (d.ml) {
-    buat("h3", "Model ML (pembanding)", k);
     const persen = Math.round(d.ml.peluang_phishing * 100);
-    buat("p", `Model memperkirakan ${d.ml.prediksi === "phishing" ? "mirip phishing" : "mirip situs biasa"} (peluang phishing ${persen}%). Ini hanya pembanding dan tidak mengubah status di atas.`, k);
+    buat("p", `Model memperkirakan ${d.ml.prediksi === "phishing" ? "mirip phishing" : "mirip situs biasa"} (peluang phishing ${persen}%). Ini hanya pembanding dan tidak mengubah status di atas.`, kotak);
   } else {
-    buat("p", "Model ML belum tersedia.", k).className = "kecil";
+    buat("p", "Model ML belum tersedia.", kotak).className = "kecil";
   }
 
   const w = d.waktu_ms || {};
-  buat("p", `Skor risiko ${d.skor}/100 · Diperiksa ${d.waktu}`, k).className = "kecil";
-  buat("p", `Waktu: analisis lokal ${w.lokal ?? "-"} ms · pemeriksaan API ${w.api ?? "-"} ms · total ${w.total ?? "-"} ms`, k).className = "kecil";
+  buat("p", `Skor risiko ${d.skor}/100 · Diperiksa ${d.waktu}`, kotak).className = "kecil";
+  buat("p", `Waktu: analisis lokal ${w.lokal ?? "-"} ms · pemeriksaan API ${w.api ?? "-"} ms · total ${w.total ?? "-"} ms`, kotak).className = "kecil";
 }
 
 async function muatRiwayat() {
   const data = await (await fetch("/api/riwayat")).json();
-  $("riwayat").replaceChildren();
+  const tbody = $("riwayat");
+  tbody.replaceChildren();
+  if (!data.length) {
+    const baris = buat("tr", "", tbody);
+    const sel = buat("td", "Belum ada riwayat pemeriksaan.", baris);
+    sel.colSpan = 3;
+    sel.className = "kosong";
+    return;
+  }
   data.forEach(r => {
-    const baris = buat("tr", "", $("riwayat"));
-    [r.waktu, r.url, LABEL[r.status]].forEach(t => buat("td", t, baris));
+    const baris = buat("tr", "", tbody);
+    buat("td", r.waktu, baris);
+    buat("td", r.url, baris);
+    const sel = buat("td", "", baris);
+    buat("span", LABEL[r.status], sel).className = "pill " + r.status;
   });
 }
 
 $("form").addEventListener("submit", async e => {
   e.preventDefault();
   $("tombol").disabled = true;
-  $("hasil").textContent = "Sedang memeriksa...";
+  const kotak = $("hasil");
+  kotak.className = "kartu hasil";
+  kotak.textContent = "Sedang memeriksa...";
   try {
     const r = await fetch("/api/check", { method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ url: $("url").value }) });
     const d = await r.json();
-    $("hasil").textContent = "";
+    kotak.textContent = "";
     if (r.ok) { tampilkan(d); muatRiwayat(); }
-    else buat("p", typeof d.detail === "string" ? d.detail : "Alamat tidak bisa diperiksa", $("hasil"));
+    else {
+      kotak.className = "kartu hasil";
+      buat("p", typeof d.detail === "string" ? d.detail : "Alamat tidak bisa diperiksa", kotak).className = "peringatan";
+    }
   } catch {
-    $("hasil").textContent = "Tidak bisa menghubungi server. Coba lagi.";
+    kotak.className = "kartu hasil";
+    kotak.textContent = "Tidak bisa menghubungi server. Coba lagi.";
   }
   $("tombol").disabled = false;
 });
